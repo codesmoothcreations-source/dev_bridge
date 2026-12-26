@@ -1,9 +1,12 @@
+"""Application error tree. Every route raises from here; the handler lives in main.py."""
 from __future__ import annotations
 
 from typing import Any
 
 
 class AppError(Exception):
+    """Base class for all application errors."""
+
     status_code: int = 500
     code: str = "internal_error"
 

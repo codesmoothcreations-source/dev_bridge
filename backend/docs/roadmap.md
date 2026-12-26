@@ -95,6 +95,10 @@ backend/
 └── pyproject.toml
 The one rule that keeps this maintainable: app/domain/ imports nothing from FastAPI or SQLAlchemy. radar.py and offtrack.py are plain functions you can pytest with zero infrastructure. Everything else is plumbing around them.
 
+
+
+
+
 3. Conventions (apply to every phase)
 All endpoints are async def. Never block the event loop. bcrypt runs via asyncio.to_thread. SMTP, Judge0, Paystack, FCM all go through httpx.AsyncClient.
 
@@ -271,6 +275,11 @@ A learner cannot join a cohort they're not invited to via ID (join is by code on
 A mentor cannot read a cohort they don't own.
 
 Migration up/down/up succeeds.
+
+
+
+
+
 
 Phase 4 — Content models (Tracks, Topics, Drops, Tests)
 Goal: the entire challenge content layer exists in the DB. No CRUD endpoints yet.

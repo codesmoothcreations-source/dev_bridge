@@ -1,38 +1,36 @@
+"""FastAPI application factory for DevBridge."""
 from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.requests import Request
 
 from backend.core.config import settings
 from backend.core.exceptions import AppError
 
-logging.basicConfig(
-    level=logging.DEBUG if settings.debug else logging.INFO,
-    format="%(asctime)s %(levelname)s %(name)s — %(message)s",
-)
+logging.basicConfig(level=logging.DEBUG if settings.debug else logging.INFO)
 logger = logging.getLogger("devbridge")
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("DevBridge starting (env=%s)", settings.environment)
+    logger.info("Starting %s (env=%s)", settings.app_name, settings.environment)
     yield
-    logger.info("DevBridge shutting down")
+    logger.info("Shutting down %s", settings.app_name)
 
 
 def create_app() -> FastAPI:
-    is_prod = settings.environment == "production"
-
+    """Construct the FastAPI application."""
     app = FastAPI(
         title=settings.app_name,
         version="0.1.0",
         lifespan=lifespan,
-        docs_url=None if is_prod else "/docs",
-        redoc_url=None if is_prod else "/redoc",
+        docs_url=None if settings.environment == "production" else "/docs",
+        redoc_url=None if settings.environment == "production" else "/redoc",
     )
 
     app.add_middleware(
@@ -44,7 +42,7 @@ def create_app() -> FastAPI:
     )
 
     @app.exception_handler(AppError)
-    async def _handle_app_error(request: Request, exc: AppError) -> JSONResponse:
+    async def _app_error_handler(request: Request, exc: AppError) -> JSONResponse:
         return JSONResponse(
             status_code=exc.status_code,
             content={
@@ -54,7 +52,7 @@ def create_app() -> FastAPI:
             },
         )
 
-    @app.get("/health", tags=["meta"])
+    @app.get("/health", tags=["health"])
     async def health() -> dict:
         return {
             "status": "ok",
