@@ -12,6 +12,8 @@ from starlette.requests import Request
 from backend.core.config import settings
 from backend.core.exceptions import AppError
 
+from backend.modules.auth.router import router as auth_router
+
 logging.basicConfig(level=logging.DEBUG if settings.debug else logging.INFO)
 logger = logging.getLogger("devbridge")
 
@@ -51,6 +53,8 @@ def create_app() -> FastAPI:
                 "details": exc.details,
             },
         )
+
+    app.include_router(auth_router, prefix=settings.api_prefix)
 
     @app.get("/health", tags=["health"])
     async def health() -> dict:
